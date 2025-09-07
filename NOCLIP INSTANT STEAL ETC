@@ -1,0 +1,93 @@
+-- LocalScript inside StarterGui
+local player = game.Players.LocalPlayer
+local rs = game:GetService("ReplicatedStorage")
+
+-- Make sure RemoteEvent exists
+local event = rs:FindFirstChild("ExploitDetected")
+if not event then
+    event = Instance.new("RemoteEvent")
+    event.Name = "ExploitDetected"
+    event.Parent = rs
+end
+
+-- GUI setup
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FakeHackerGUI"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Button
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 200, 0, 50)
+button.Position = UDim2.new(0.5, -100, 0.5, 0)
+button.Text = "HACKER MODE"
+button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+button.TextColor3 = Color3.fromRGB(255, 0, 0)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 24
+button.ZIndex = 1
+button.Parent = screenGui
+
+-- Function: jumpscare
+local function jumpscare()
+    -- Disable reset
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("ResetButtonCallback", false)
+    end)
+
+    button.Visible = false -- hide button after click
+
+    -- Fake loading frame
+    local loadingFrame = Instance.new("Frame")
+    loadingFrame.Size = UDim2.new(0, 300, 0, 100)
+    loadingFrame.Position = UDim2.new(0.5, -150, 0.5, -50)
+    loadingFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    loadingFrame.BorderSizePixel = 2
+    loadingFrame.ZIndex = 5
+    loadingFrame.Parent = screenGui
+
+    local loadingLabel = Instance.new("TextLabel")
+    loadingLabel.Size = UDim2.new(1, 0, 1, 0)
+    loadingLabel.BackgroundTransparency = 1
+    loadingLabel.Text = "Loading Exploit... 0%"
+    loadingLabel.Font = Enum.Font.GothamBold
+    loadingLabel.TextSize = 20
+    loadingLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    loadingLabel.ZIndex = 6
+    loadingLabel.Parent = loadingFrame
+
+    -- Fake loading progress (6 seconds)
+    for i = 1, 6 do
+        loadingLabel.Text = "Loading Exploit... " .. tostring(i * 15) .. "%"
+        task.wait(1)
+    end
+    loadingLabel.Text = "Loading Exploit... 100%"
+
+    -- Remove loading screen
+    loadingFrame:Destroy()
+
+    -- === Jumpscare (sync image + sound) ===
+    local image = Instance.new("ImageLabel")
+    image.Size = UDim2.new(1, 0, 1, 0)
+    image.Position = UDim2.new(0, 0, 0, 0)
+    image.BackgroundTransparency = 1
+    image.Image = "rbxassetid://6889590510" -- scary image
+    image.ZIndex = 10
+    image.Parent = screenGui
+
+    -- Play sound at the same moment image appears
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://6643570033"
+    sound.Volume = 5
+    sound.Parent = screenGui
+    sound:Play()
+
+    -- Report exploiter
+    task.wait(2)
+    event:FireServer("Clicked HACKER MODE button")
+end
+
+-- Connect
+button.MouseButton1Click:Connect(jumpscare)
